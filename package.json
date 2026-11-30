@@ -10,7 +10,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev:accounts": "node scripts/dev-accounts.mjs",
+    "server": "node server/index.mjs",
+    "test:server": "node --test server/*.test.mjs",
+    "db:inspect": "node server/inspect.mjs"
   },
   "dependencies": {
     "konva": "^10.9.0"

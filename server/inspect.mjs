@@ -1,0 +1,10 @@
+import { DatabaseSync } from "node:sqlite";
+import { resolve } from "node:path";
+const filename = process.env.DATABASE_PATH ?? resolve(".local/game.sqlite");
+const db = new DatabaseSync(filename, { readOnly: true });
+console.log(`Database: ${filename}`);
+console.log("Users (password hashes and session tokens are omitted):");
+console.table(db.prepare("SELECT id, email, username, created_at FROM users").all());
+console.log("Saved progress:");
+console.table(db.prepare("SELECT * FROM user_progress").all());
+db.close();

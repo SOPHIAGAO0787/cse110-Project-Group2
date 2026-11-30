@@ -9,11 +9,18 @@ import { ResultScreen } from "../screens/ResultScreen";
 import type { GameResult } from "../model/GameResult";
 import { MAPS } from "../model/loadContent";
 import { Progress } from "../model/Progress";
-import { loadGame, loadSettings, saveGame, saveSettings } from "../model/saveGame";
+import { loadGame, loadSettings, saveGame, saveSettings, type SaveData } from "../model/saveGame";
 import type { Screen, ScreenName, ScreenSwitcher } from "./types";
 import { TowerShopScreen } from "../screens/shop/TowerShopScreen";
 import { TowerProgress } from "../model/TowerProgress";
 import { Sound } from "../core/Sound";
+
+export interface AppOptions {
+  initialSave?: SaveData;
+  saveKey?: string;
+  onSave?: (data: SaveData) => void;
+  onScreenChange?: (name: ScreenName) => void;
+}
 
 // Owns the Konva stage and switches between screens.
 export class App implements ScreenSwitcher {
@@ -33,11 +40,22 @@ export class App implements ScreenSwitcher {
   private minigames: MinigameSelectScreen;
   private roomBuilder: RoomBuilderScreen;
 
-  constructor(containerId: string) {
+  private onResize = () => this.resize();
+  private onFirstClick = () => this.sound.startMusic();
+
+  constructor(
+    containerId: string,
+    private options: AppOptions = {},
+  ) {
     this.stage = new Konva.Stage({ container: containerId });
     this.stage.add(this.layer);
     // Pick up where the player left off, before the screens read the progress
-    loadGame(this.progress, this.towerProgress);
+    if (options.initialSave) {
+      this.progress.loadSave(options.initialSave.progress);
+      this.towerProgress.loadSave(options.initialSave.towers);
+    } else {
+      loadGame(this.progress, this.towerProgress, options.saveKey);
+    }
     loadSettings(this.sound);
     this.sound.onChange = () => saveSettings(this.sound);
 
@@ -73,9 +91,9 @@ export class App implements ScreenSwitcher {
     this.current = this.menu;
     this.current.show();
     this.resize();
-    window.addEventListener("resize", () => this.resize());
+    window.addEventListener("resize", this.onResize);
     // Browsers block sound until the player's first click, so the music starts on that click
-    window.addEventListener("pointerdown", () => this.sound.startMusic(), { once: true });
+    window.addEventListener("pointerdown", this.onFirstClick, { once: true });
   }
 
   switchTo(name: ScreenName, data?: GameResult): void {
@@ -97,9 +115,10 @@ export class App implements ScreenSwitcher {
     } else {
       // The game screen has already recorded the finished game, so this is the moment to save it
       this.current = this.result;
-      this.save();
     }
     this.current.show(data);
+    if (name === "result" || this.options.onSave) this.save();
+    this.options.onScreenChange?.(name);
   }
 
   // The menu's Reset progress button. The settings have their own save, so they stay.
@@ -111,7 +130,19 @@ export class App implements ScreenSwitcher {
 
   // Called after each finished game, shop purchase and mini-game round
   private save(): void {
-    saveGame(this.progress, this.towerProgress);
+    saveGame(this.progress, this.towerProgress, this.options.saveKey);
+    this.options.onSave?.({
+      progress: this.progress.toSave(),
+      towers: this.towerProgress.toSave(),
+    });
+  }
+
+  destroy(): void {
+    for (const screen of this.allScreens()) screen.hide();
+    window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pointerdown", this.onFirstClick);
+    this.sound.dispose();
+    this.stage.destroy();
   }
 
   private allScreens(): Screen[] {
