@@ -2,22 +2,22 @@
   {
     "towerId": "circle",
     "upgrades": [
-      { "cost": 75, "damage": 10, "attackSpeed": 1.2, "radius": 2.8 },
-      { "cost": 125, "damage": 12, "attackSpeed": 2, "radius": 3.2 }
+      { "cost": 20, "damage": 10, "attackSpeed": 1.2, "radius": 2.8 },
+      { "cost": 35, "damage": 12, "attackSpeed": 2, "radius": 3.2 }
     ]
   },
   {
     "towerId": "triangle",
     "upgrades": [
-      { "cost": 90, "damage": 30, "attackSpeed": 1.1 },
-      { "cost": 130, "damage": 34, "attackSpeed": 1.4 }
+      { "cost": 30, "damage": 30, "attackSpeed": 1.1 },
+      { "cost": 50, "damage": 34, "attackSpeed": 1.4 }
     ]
   },
   {
     "towerId": "rectangle",
     "upgrades": [
-      { "cost": 90, "damage": 25, "attackSpeed": 1.1 },
-      { "cost": 120, "damage": 30, "attackSpeed": 1.4 }
+      { "cost": 30, "damage": 25, "attackSpeed": 1.1 },
+      { "cost": 55, "damage": 30, "attackSpeed": 1.4 }
     ]
   }
 ]

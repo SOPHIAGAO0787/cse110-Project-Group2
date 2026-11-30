@@ -43,8 +43,8 @@ function show(maxLevel: number, coins: number) {
 
 describe("TowerUpgradeHint", () => {
   it("shows the next level's cost and stats on hover", () => {
-    show(1, 75);
-    expect(text()).toContain("Upgrade to Level 2 · 75 coins");
+    show(1, 20);
+    expect(text()).toContain("Upgrade to Level 2 · 20 coins");
     expect(text()).toContain("Damage: 7 → 10");
     expect(text()).toContain("Speed: 0.8 → 1.2 shots/sec");
     expect(text()).toContain("Radius: 2 → 2.8 tiles");
@@ -58,13 +58,13 @@ describe("TowerUpgradeHint", () => {
   it("explains the purchased level cap before offering an upgrade", () => {
     show(0, 200);
     expect(text()).toContain("Unlock Level 2 in the Tower Shop first.");
-    expect(text()).not.toContain("Spend 75 gameplay coins.");
+    expect(text()).not.toContain("Spend 20 gameplay coins.");
   });
 
   it("shows exactly how many more match coins are needed", () => {
-    show(1, 50);
-    expect(text()).toContain("Need 25 more coins.");
-    expect(text()).toContain("You have 50 of 75.");
+    show(1, 15);
+    expect(text()).toContain("Need 5 more coins.");
+    expect(text()).toContain("You have 15 of 20.");
   });
 
   it("uses the placed rectangle's chosen block size for upgraded firing speed", () => {
@@ -85,13 +85,13 @@ describe("TowerUpgradeHint", () => {
     tower.upgrade(circle.levels[2]);
     hint.show(tower, circle, 2, 200, { x: 200, y: 200 }, { x: 800, y: 600 });
     expect(text()).toContain("Maximum level reached");
-    expect(text()).not.toContain("Spend 75 gameplay coins.");
+    expect(text()).not.toContain("Spend 20 gameplay coins.");
   });
 
   it("draws the Upgrade button grey unless the upgrade can happen now", () => {
-    show(1, 75);
+    show(1, 20);
     expect(upgradeColor()).toBe(BUTTON_FILL);
-    show(1, 50); // not enough coins
+    show(1, 15); // not enough coins
     expect(upgradeColor()).toBe(LOCKED_BUTTON_FILL);
     show(0, 200); // not unlocked in the Tower Shop
     expect(upgradeColor()).toBe(LOCKED_BUTTON_FILL);

@@ -897,7 +897,7 @@ describe("GameScreenController tower upgrades", () => {
         .join("\n");
     grid.group.fire("pointermove");
     expect(hint.visible()).toBe(true);
-    expect(hintText()).toContain("Upgrade to Level 2 · 75 coins");
+    expect(hintText()).toContain("Upgrade to Level 2 · 20 coins");
     expect(hintText()).toContain("Use Upgrade below.");
     expect(hint.findOne(".sell-tower-button")!.visible()).toBe(true);
     grid.group.fire("click");
@@ -953,7 +953,7 @@ describe("GameScreenController tower upgrades", () => {
     const hint = controller.group.findOne<Konva.Group>(".tower-upgrade-hint")!;
     grid.group.fire("click");
     hint.findOne<Konva.Group>(".upgrade-tower-button")!.fire("click", {}, true);
-    expect(hint.findOne<Konva.Text>(".sell-tower-label")!.text()).toBe("Sell Tower (+62 coins)");
+    expect(hint.findOne<Konva.Text>(".sell-tower-label")!.text()).toBe("Sell Tower (+35 coins)");
   });
 
   it("keeps selection while moving across another tile and into the panel", () => {
@@ -989,7 +989,7 @@ describe("GameScreenController tower upgrades", () => {
     const hint = controller.group.findOne<Konva.Group>(".tower-upgrade-hint")!;
     grid.group.fire("click");
     hint.findOne<Konva.Group>(".upgrade-tower-button")!.fire("click", {}, true);
-    expect(hint.findOne<Konva.Text>(".sell-tower-label")!.text()).toBe("Sell Tower (+62 coins)");
+    expect(hint.findOne<Konva.Text>(".sell-tower-label")!.text()).toBe("Sell Tower (+35 coins)");
     vi.mocked(grid.tileUnderMouse).mockReturnValue({ x: 1, y: 2 });
     grid.group.fire("click");
     expect(hint.findOne<Konva.Text>(".sell-tower-label")!.text()).toBe("Sell Tower (+25 coins)");
@@ -1025,7 +1025,7 @@ describe("GameScreenController tower upgrades", () => {
     model.wallet.spend(model.wallet.coins);
     const hint = controller.group.findOne<Konva.Group>(".tower-upgrade-hint")!;
     expect(
-      hint.find<Konva.Text>("Text").some((node) => node.text().startsWith("Need 75 more coins.")),
+      hint.find<Konva.Text>("Text").some((node) => node.text().startsWith("Need 20 more coins.")),
     ).toBe(true);
   });
 
@@ -1086,7 +1086,7 @@ describe("GameScreenController tower upgrades", () => {
     controller.group.findOne<Konva.Group>(".upgrade-tower-button")!.fire(event, {}, true);
 
     expect(model.towers[0].level).toBe(1);
-    expect(model.wallet.coins).toBe(coinsBefore - 75);
+    expect(model.wallet.coins).toBe(coinsBefore - 20);
     expect(message).toHaveBeenCalledWith("Circle Tower upgraded to Level 2.");
   });
 

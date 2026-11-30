@@ -170,12 +170,12 @@ describe("GameModel.trySellTower", () => {
     expect(game.tryPlaceTower("circle", { x: 1, y: 2 })).toBe("ok");
     const [first, other] = game.towers;
     expect(game.tryUpgradeTower(first.id)).toContain("upgraded");
-    expect(first.totalInvested).toBe(125);
+    expect(first.totalInvested).toBe(70);
     expect(other.totalInvested).toBe(50);
     const before = game.wallet.coins;
 
-    expect(game.trySellTower(first.id)).toBe(62);
-    expect(game.wallet.coins).toBe(before + 62);
+    expect(game.trySellTower(first.id)).toBe(35);
+    expect(game.wallet.coins).toBe(before + 35);
     expect(game.towers).toEqual([other]);
     expect(game.grid.isOccupied(other.tile)).toBe(true);
     expect(other.level).toBe(0);
