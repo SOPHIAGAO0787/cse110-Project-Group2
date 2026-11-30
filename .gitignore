@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .DS_Store
+
+# Local account database and private configuration
+.local/
+.env
+.env.local

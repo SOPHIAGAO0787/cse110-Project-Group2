@@ -21,6 +21,7 @@ jobs:
           node-version: "22"
           cache: "npm"
       - run: npm ci
+      - run: npm run test:server
       - run: npm test
       # --base=./ makes the page load its files next to itself, under the repo's Pages path
       - run: npm run build -- --base=./
