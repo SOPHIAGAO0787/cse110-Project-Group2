@@ -113,6 +113,12 @@ export class Sound {
     this.start(effect);
   }
 
+  dispose(): void {
+    this.music.pause();
+    for (const effect of Object.values(this.effects)) effect.pause();
+    this.onChange = () => {};
+  }
+
   private start(audio: HTMLAudioElement): void {
     // play() fails when the browser blocks sound or the file is missing.
     // The game then goes on without that sound.

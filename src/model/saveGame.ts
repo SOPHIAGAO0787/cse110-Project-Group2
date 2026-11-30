@@ -13,20 +13,20 @@ export interface Settings {
 }
 
 // Everything that is saved, as one plain object turned into JSON
-interface SaveData {
+export interface SaveData {
   progress: ProgressSave;
   towers: TowerProgressSave;
 }
 
 // Writes the stars, bonus coins, tutorial flag, shop coins and tower levels to the browser.
 // If the browser refuses (storage full or turned off), the game keeps going without saving.
-export function saveGame(progress: Progress, towerProgress: TowerProgress): void {
+export function saveGame(progress: Progress, towerProgress: TowerProgress, key = SAVE_KEY): void {
   const data: SaveData = {
     progress: progress.toSave(),
     towers: towerProgress.toSave(),
   };
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    localStorage.setItem(key, JSON.stringify(data));
   } catch (error) {
     console.warn("Could not save progress", error);
   }
@@ -34,10 +34,10 @@ export function saveGame(progress: Progress, towerProgress: TowerProgress): void
 
 // Reads the save from the browser into progress and towerProgress.
 // No save, or a save that is not valid JSON, leaves them as they are: a fresh start.
-export function loadGame(progress: Progress, towerProgress: TowerProgress): void {
+export function loadGame(progress: Progress, towerProgress: TowerProgress, key = SAVE_KEY): void {
   let data: SaveData;
   try {
-    const text = localStorage.getItem(SAVE_KEY);
+    const text = localStorage.getItem(key);
     if (text === null) {
       return;
     }
