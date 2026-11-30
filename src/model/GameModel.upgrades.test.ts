@@ -56,6 +56,38 @@ describe("GameModel.tryUpgradeTower", () => {
     expect(game.wallet.coins).toBe(coinsBefore - circle.levels[0].upgradeCost!);
   });
 
+  it.each(SHOP_TOWERS)(
+    "charges affordable upgrade prices and refunds the actual investment for $def.id",
+    (shop) => {
+      const progress = new TowerProgress();
+      progress.maxLevels.set(shop.def.id, shop.levels.length - 1);
+      const game = new GameModel(loadMap(map1), progress);
+      expect(game.tryPlaceTower(shop.def.id, { x: 0, y: 2 })).toBe("ok");
+      const tower = game.towers[0];
+      let invested = shop.def.cost;
+
+      for (let level = 1; level < shop.levels.length; level++) {
+        const price = shop.levels[level - 1].upgradeCost!;
+        expect(price).toBeLessThan(shop.def.cost);
+        game.wallet.spend(game.wallet.coins);
+        game.wallet.add(price - 1);
+        expect(game.tryUpgradeTower(tower.id)).toContain("coins to upgrade");
+        expect(tower.level).toBe(level - 1);
+        expect(tower.totalInvested).toBe(invested);
+
+        game.wallet.add(1);
+        expect(game.tryUpgradeTower(tower.id)).toContain("upgraded");
+        invested += price;
+        expect(tower.level).toBe(level);
+        expect(game.wallet.coins).toBe(0);
+        expect(tower.totalInvested).toBe(invested);
+      }
+
+      expect(game.trySellTower(tower.id)).toBe(Math.floor(invested / 2));
+      expect(game.wallet.coins).toBe(Math.floor(invested / 2));
+    },
+  );
+
   it("refuses an upgrade beyond the purchased cap without spending coins", () => {
     const game = createGame(0);
     game.wallet.add(200);
@@ -69,6 +101,8 @@ describe("GameModel.tryUpgradeTower", () => {
   it("keeps the stats and coins unchanged when the upgrade is unaffordable", () => {
     const game = createGame(1);
     const tower = game.towers[0];
+    const price = circle.levels[0].upgradeCost!;
+    game.wallet.spend(game.wallet.coins - (price - 1));
     const statsBefore = structuredClone(tower.def);
     const coinsBefore = game.wallet.coins;
 

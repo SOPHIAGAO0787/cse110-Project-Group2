@@ -56,7 +56,7 @@ describe("tower shop cards", () => {
     expect(text).toContain("2.8 tiles");
     expect(text).toContain("Damage: 10 → 12");
     expect(text).toContain("Radius: 2.8 → 3.2 tiles");
-    expect(text).toContain("Upgrade tower · 125 coins");
+    expect(text).toContain("Upgrade tower · 35 coins");
   });
 
   it.each(["triangle", "rectangle"])(
@@ -80,7 +80,7 @@ describe("tower shop cards", () => {
   it("previews the rectangle's faster firing rates at the next level", () => {
     const text = displayedText(renderTower("rectangle", 1));
     expect(text).toContain("Attack speed: 1.1–1.65 → 1.4–2.1 / sec");
-    expect(text).toContain("Upgrade tower · 120 coins");
+    expect(text).toContain("Upgrade tower · 55 coins");
   });
 
   it.each(["triangle", "rectangle"])("disables the %s purchase button at Level 3", (id) => {
