@@ -2,6 +2,7 @@
 import Konva from "konva";
 import "vitest-canvas-mock";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { ENEMIES } from "../../model/loadContent";
 import { TutorialView } from "./TutorialView";
 
 let tutorial: TutorialView;
@@ -20,6 +21,16 @@ function click(label: string): void {
   throw new Error(`No visible "${label}" button`);
 }
 
+function openEnemyGuide(): void {
+  click("Show me");
+  tutorial.advance("question");
+  tutorial.advance("towerPlaced");
+  tutorial.advance("waveStarted");
+  tutorial.advance("speed");
+  expect(tutorial.stepText()).toContain("Click a tower on the map");
+  click("Next");
+}
+
 beforeEach(() => {
   tutorial = new TutorialView();
   onDone = vi.fn<() => void>();
@@ -32,11 +43,38 @@ describe("TutorialView", () => {
     expect(tutorial.stepText()).toBe("New here? Take the 1-minute tour.");
   });
 
-  it("Show me goes to the first step", () => {
+  it("shows the enemy guide as the final step", () => {
+    openEnemyGuide();
+    expect(tutorial.stepText()).toBe("Meet the enemies");
+    const guide = tutorial.group.findOne<Konva.Group>(".enemy-guide")!;
+    expect(guide.visible()).toBe(true);
+    const shapes = [Konva.Circle, Konva.Line, Konva.RegularPolygon];
+    ENEMIES.forEach((enemy, index) => {
+      const row = guide.findOne<Konva.Group>(`.enemy-guide-${enemy.id}`)!;
+      const icon = row.getChildren()[1] as Konva.Shape;
+      expect(icon).toBeInstanceOf(shapes[index]);
+      expect(icon.fill()).toBe(enemy.color);
+      expect(row.find<Konva.Text>("Text")[0].text()).toContain(enemy.name);
+    });
+    const descriptions = guide
+      .find<Konva.Text>("Text")
+      .map((text) => text.text())
+      .join(" ");
+    expect(descriptions).toContain("Balanced health and speed");
+    expect(descriptions).toContain("Moves fastest");
+    expect(descriptions).toContain("Most health and slowest speed");
+    tutorial.advance("speed");
+    expect(tutorial.stepText()).toBe("Meet the enemies");
+    expect(onDone).not.toHaveBeenCalled();
+    click("Done");
+    expect(tutorial.isShowing()).toBe(false);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts with tower placement and keeps the enemy guide hidden", () => {
     click("Show me");
-    expect(tutorial.stepText()).toBe(
-      "Drag a tower from the shop to a tile that turns green, then press ✓ or Enter.",
-    );
+    expect(tutorial.stepText()).toContain("Drag a tower");
+    expect(tutorial.group.findOne(".enemy-guide")!.isVisible()).toBe(false);
   });
 
   it("waits for the step's own action", () => {
@@ -83,6 +121,7 @@ describe("TutorialView", () => {
     tutorial.advance("towerPlaced");
     tutorial.advance("waveStarted");
     tutorial.advance("speed");
+    click("Next");
     click("Done");
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(tutorial.isShowing()).toBe(false);
@@ -101,6 +140,22 @@ describe("TutorialView", () => {
     expect(tutorial.stepText()).toContain("Drag a tower");
   });
 
+  it("lets the player skip before the enemy guide", () => {
+    click("Show me");
+    click("Skip tutorial");
+    expect(onDone).toHaveBeenCalledExactlyOnceWith();
+    expect(tutorial.isShowing()).toBe(false);
+  });
+
+  it("fits the enemy guide inside a narrow map", () => {
+    openEnemyGuide();
+    tutorial.place(180, 500, 300);
+    expect(tutorial.group.scaleX()).toBe(300 / 480);
+    expect(tutorial.group.x()).toBe(30);
+    const box = tutorial.group.getChildren()[0] as Konva.Rect;
+    expect(tutorial.group.y() + box.height() * tutorial.group.scaleY()).toBe(500);
+  });
+
   it("ignores actions while hidden", () => {
     tutorial.stop();
     tutorial.advance("question");
@@ -109,7 +164,7 @@ describe("TutorialView", () => {
 
   it("only the buttons take the mouse, so drops on the tiles under the box still work", () => {
     for (const node of tutorial.group.getChildren()) {
-      const isButton = node instanceof Konva.Group;
+      const isButton = node instanceof Konva.Group && node.name() !== "enemy-guide";
       expect(node.listening()).toBe(isButton);
     }
   });

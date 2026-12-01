@@ -482,7 +482,11 @@ export class GameScreenView {
     this.waveBanner.position({ x: this.mapGroup.x(), y: this.mapGroup.y() + mapHeight * 0.2 });
     this.waveBanner.width(mapWidth);
     // The tutorial sits at the bottom of the map, away from the shop and the HUD buttons
-    this.tutorial.place(this.mapGroup.x() + mapWidth / 2, this.mapGroup.y() + mapHeight - 12);
+    this.tutorial.place(
+      this.mapGroup.x() + mapWidth / 2,
+      this.mapGroup.y() + mapHeight - 12,
+      mapWidth - 24,
+    );
     this.prompt.resize(width, height);
     this.settings.resize(width, height);
   }

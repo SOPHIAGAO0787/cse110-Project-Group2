@@ -524,6 +524,15 @@ describe("GameScreenController questions during gameplay", () => {
     answer(true);
     await settleAnswer();
     expect(tutorialText()).toContain("Click a tower on the map for upgrade and sell options");
+    const enemiesBefore = [...model.enemies];
+    const waveBefore = model.waves.currentWave;
+    clickButton("Next");
+    expect(tutorialText()).toBe("Meet the enemies");
+    expect(controller.group.findOne(".enemy-guide")!.isVisible()).toBe(true);
+    expect(model.enemies).toEqual(enemiesBefore);
+    expect(model.waves.currentWave).toBe(waveBefore);
+    clickButton("Done");
+    expect(progress.tutorialDone).toBe(true);
   });
 });
 
