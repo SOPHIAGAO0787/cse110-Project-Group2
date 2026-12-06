@@ -1,5 +1,6 @@
 import Konva from "konva";
 import type { Enemy } from "../../model/Enemy";
+import { makeEnemyShape } from "./enemyShape";
 import { TILE } from "./GameScreenView";
 
 // Draws enemies and syncs their positions with the model
@@ -13,47 +14,6 @@ export class EnemiesView {
   private lastHp = new Map<number, number>();
   private flashUntil = new Map<number, number>();
 
-  // Custom shape creation for different enemy types:
-  // Basic: Circle
-  // Fast: Arrowhead
-  // Tank: Hexagon
-  private createEnemyShape(enemy: Enemy): Konva.Shape {
-    const radius = TILE * 0.3;
-
-    const config = {
-      fill: enemy.def.color,
-      stroke: "#ffffff",
-      strokeWidth: 2,
-      listening: false,
-    };
-
-    switch (enemy.def.id) {
-      case "fast":
-        return new Konva.Line({
-          ...config,
-          points: [radius, 0, -radius, -radius * 0.8, -radius * 0.4, 0, -radius, radius * 0.8],
-          closed: true,
-          lineJoin: "round",
-        });
-
-      case "tank":
-        return new Konva.RegularPolygon({
-          ...config,
-          sides: 6,
-          radius,
-          stroke: "#568b36",
-          strokeWidth: 4,
-          lineJoin: "round",
-        });
-
-      default:
-        return new Konva.Circle({
-          ...config,
-          radius,
-        });
-    }
-  }
-
   sync(enemies: Enemy[]): void {
     const activeIds = new Set<number>();
 
@@ -63,7 +23,7 @@ export class EnemiesView {
       let shape = this.shapes.get(enemy.id);
 
       if (!shape) {
-        shape = this.createEnemyShape(enemy);
+        shape = makeEnemyShape(enemy.def, TILE * 0.3);
 
         // Position the newly created shape at the enemy's current location.
         shape.position({
