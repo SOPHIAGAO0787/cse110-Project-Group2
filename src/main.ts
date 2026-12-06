@@ -1,4 +1,4 @@
-import { App } from "./app/App";
+import { startAccounts } from "./account/startAccounts";
 import { TILESETS } from "./model/loadContent";
 import { loadTilesetImages } from "./screens/game/tilesetImages";
 import { FONT } from "./screens/theme";
@@ -8,5 +8,5 @@ import { FONT } from "./screens/theme";
 const normalFont = document.fonts.load("20px " + FONT);
 const boldFont = document.fonts.load("bold 20px " + FONT);
 Promise.all([normalFont, boldFont, loadTilesetImages(TILESETS)]).then(() => {
-  new App("container");
+  void startAccounts("container");
 });

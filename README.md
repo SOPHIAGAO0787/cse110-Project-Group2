@@ -27,6 +27,29 @@ npm run dev
 
 Then open the URL Vite prints (usually http://localhost:5173).
 
+## Local accounts and database
+
+Use Node.js 22.13 or newer (Node 24 is recommended), then run:
+
+```sh
+npm ci
+npm run dev:accounts
+```
+
+Open **http://127.0.0.1:5178/**. Create an account with an email, username, and password, or continue as a guest. This starts Vite and a local Node API together. No hosted database, external account provider, or additional database install is needed.
+
+SQLite is created at `.local/game.sqlite` on the first run and persists when the server restarts. It is ignored by Git. `npm run db:inspect` displays the user and progress tables. Passwords are salted and hashed with scrypt; sessions use an HttpOnly cookie and only the token hash is stored.
+
+| Table           | Stored data                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `users`         | User ID, email, username, password hash and salt, creation time                                                                  |
+| `user_progress` | Shop coins, map stars, tower unlocks and upgrade levels, mini-game bonus coins, tutorial completion, save revision and timestamp |
+| `sessions`      | Session token hash, user ID, expiry                                                                                              |
+
+Account saves load before the game opens. Purchases, completed games, mini-games, resets and screen transitions save to the account. Each account starts with its own 200 shop coins and Circle tower; existing guest progress stays separate in the browser. Sign out from the main menu to switch accounts. If a save fails, the menu shows the error with a Retry save button; signing out waits for pending saves. Concurrent tabs use revisions so an older tab cannot silently overwrite a newer save.
+
+Run `npm run test:server` for real SQLite and HTTP tests, alongside `npm test` and `npm run build`. `npm run dev` still runs the frontend alone for UI work and guest play. GitHub Pages hosts the frontend only, so account sign-in requires this local API; it is not a hosted account deployment.
+
 ## How to play
 
 1. Click **Play** on the main menu and pick a map. Winning a map unlocks the next one. The first game on Circle Grove offers a short tour, which can be skipped.
